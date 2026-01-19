@@ -1,0 +1,48 @@
+@startuml
+!include _common.style
+
+title         Diagramme de séquence : Consulter dossier médical
+center footer Projet de session Partie 1 - Diagramme de séquence : Consulter dossier médical
+
+' Déclaration des acteurs
+actor Patient
+actor Médecin
+actor "Professionnel de santé"   as HP
+
+' Déclaration des participants
+participant "_: UI"              as UI
+participant "_: Service Dossier" as Service
+participant "_: Base de Données" as DB
+
+' Gestion de l'initiateur de la requête
+alt Initié par Patient
+    Patient -> UI : requestRecord(recordId)
+    activate UI
+else Initié par Médecin
+    Médecin -> UI : requestRecord(recordId)
+else Initié par Professionnel de santé
+    HP      -> UI : requestRecord(recordId)
+end
+
+' Appel au service de dossier
+UI          -> Service : getRecord(recordId)
+activate Service
+Service     -> DB : SELECT * FROM MedicalRecords WHERE id = recordId
+activate DB
+DB         --> Service : recordData
+deactivate DB
+Service    --> UI      : displayRecord(recordData)
+deactivate Service
+
+' Affichage du résultat selon l'initiateur de la requête
+alt Destiné à Patient
+    UI     --> Patient : showRecord(recordData)
+else Destiné à Médecin
+    UI     --> Médecin : showRecord(recordData)
+else Destiné à Professionnel de santé
+    UI    --> HP       : showRecord(recordData)
+    deactivate UI
+end
+
+@enduml
+

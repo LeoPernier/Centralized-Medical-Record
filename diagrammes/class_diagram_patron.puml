@@ -1,0 +1,58 @@
+@startuml
+!include _common.style
+
+title         Diagramme de classe : Patron Singleton
+center footer Projet de session Partie 2 - Diagramme de classe : Patron Singleton
+
+package "io.github.leopernier.gestiondossiers.db" as db {
+  class DatabaseConnection <<Singleton>> {
+    --
+    - {static} String URL
+    - {static} Connection target
+    - {static} Connection proxy
+    --
+    + {static} synchronized Connection getConnection()
+    + {static} void close()
+    --
+    - DatabaseConnection()
+  }
+
+  class RecordDAO {
+    + List<MedicalRecord> getAllDossiers()
+    + void archiverDossier(dossier : MedicalRecord, conn : Connection)
+    + List<MedicalRecord> getHistory(NAM : String)
+    + MedicalRecord getDossierParNumeroAssurance(nam : String)
+    + boolean modifyMedicalRecord(mr : MedicalRecord)
+    + boolean addMedicalHistory(dossierId : int, mh : MedicalHistory)
+    + boolean modifyMedicalHistory(md : MedicalHistory)
+    + boolean deleteMedicalHistory(id : int)
+    + boolean addMedicalVisit(dossierId : int, mv : MedicalVisit)
+    + boolean modifyMedicalVisit(mv : MedicalVisit)
+    + boolean deleteMedicalVisit(id : int)
+    + boolean restoreLastArchive(NAM : String)
+    + MedicalRecord reconstructRecordAtDate(NAM : String, date : String)
+    + boolean addMedicalRecord(mr : MedicalRecord)
+    + boolean deleteMedicalRecord(id : int)
+    + boolean updateDossierField(NAM : String, field : String, val : String)
+    --
+    - MedicalRecord getDossierParNumeroAssurance(nam : String, conn : Connection)
+    - MedicalRecord getDossierById(id : int, conn : Connection)
+    - MedicalRecord chargerDossierDepuisResultSet(rs : ResultSet, conn : Connection)
+    - List<MedicalHistory> getAntecedentsPourDossier(dossierId : int, conn : Connection)
+    - List<MedicalVisit>   getVisitesPourDossier(dossierId : int, conn : Connection)
+    - int getIdByNam(nam : String, conn : Connection)
+  }
+}
+
+package "io.github.leopernier.gestiondossiers.model" as model {
+  class MedicalRecord
+  class MedicalHistory
+  class MedicalVisit
+}
+
+db.RecordDAO --> db.DatabaseConnection : « Utilise »
+db.RecordDAO --> model.MedicalRecord   : « Retourne/Manipule »
+db.RecordDAO --> model.MedicalHistory  : « Manipule »
+db.RecordDAO --> model.MedicalVisit    : « Manipule »
+
+@enduml

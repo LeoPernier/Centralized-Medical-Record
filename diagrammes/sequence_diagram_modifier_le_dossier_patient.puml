@@ -1,0 +1,57 @@
+@startuml
+!include _common.style
+
+title         Diagramme de séquence : Modifier le dossier patient
+center footer Projet de session Partie 1 - Diagramme de séquence : Modifier le dossier patient
+
+' Déclaration de l'acteur et des participants
+actor Médecin
+participant "_: UI"              as UI
+participant "_: Service Dossier" as Service
+participant "_: Base de Données" as DB
+
+' Étape 1 : Ouverture du formulaire d’édition
+Médecin  -> UI      : requestEditForm(recordId)
+activate UI
+UI       -> Service : getRecordEditForm(recordId)
+activate Service
+' On commence par recuperer le dossier du client
+Service  -> DB      : SELECT * FROM MedicalRecords WHERE id = recordId
+activate DB
+DB      --> Service : recordData
+' Ensuite on renvoie le formulaire
+Service --> UI      : displayEditForm(recordData)
+
+' Étape 2 : Soumission des modifications
+UI       -> Service : submitEditForm(changes)
+
+' Sauvegarde automatique des changements
+alt sauvegarde automatique
+    Service -> DB      : INSERT INTO AuditLog(changes)
+    DB     --> Service : status
+end
+
+' Archivage des modifications
+opt archiver modifications
+    Service -> DB      : ARCHIVE changes
+    DB     --> Service : status
+end
+
+Service --> UI      : displayResult(status)
+UI      --> Médecin : showResult(status)
+
+' Gestion de l’annulation
+alt annulation
+    Médecin  -> UI      : clickCancel(lastChange)
+    UI       -> Service : revertLastChange(lastChange)
+    Service  -> DB      : DELETE FROM AuditLog WHERE id = lastChange
+    DB      --> Service : recordData
+    deactivate DB
+    Service --> UI      : displayRestoredEditForm(recordData)
+    deactivate Service
+    UI      --> Médecin : showRestoredEditForm(recordData)
+    deactivate UI
+end
+
+@enduml
+

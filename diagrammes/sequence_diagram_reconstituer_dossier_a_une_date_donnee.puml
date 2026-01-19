@@ -1,0 +1,39 @@
+@startuml
+!include _common.style
+
+title         Diagramme de séquence : Reconstituer dossier à une date donnée
+center footer Projet de session Partie 1 - Diagramme de séquence : Reconstituer dossier à une date donnée
+
+' Déclaration de l'acteur et des participants
+actor RAMQ
+participant "_: UI"                as UI
+participant "_: Service Dossier"   as Dossier
+participant "_: Service Archivage" as Service
+participant "_: Base de Données"   as DB
+
+' Début du processus de reconstitution
+RAMQ     -> UI      : requestReconstruction(recordId, date)
+activate UI
+UI       -> Dossier : reconstruct(recordId, date)
+activate Dossier
+Dossier  -> Service : reconstruct(recordId, date)
+activate Service
+
+' Récupération de l’historique jusqu’à la date souhaitée
+Service  -> DB      : SELECT * FROM AuditLog WHERE id = recordId\nAND date <= givenDate ORDER BY date
+activate DB
+DB      --> Service : changeList
+
+' Application des changements historiques
+Service  -> DB      : applyChanges
+DB      --> Service : reconstructedRecord
+deactivate DB
+Service --> Dossier : reconstructedRecord
+deactivate Service
+Dossier --> UI      : displayRecord(reconstructedRecord)
+deactivate Dossier
+UI      --> RAMQ    : showRecord(reconstructedRecord)
+deactivate UI
+
+@enduml
+

@@ -1,0 +1,46 @@
+@startuml
+!include _common.style
+
+title         Diagramme de package du système
+center footer Projet de session Partie 1 - Diagramme de package du système
+
+package "controleur" <<Folder>> {
+  class DossierControleur
+  class ArchiveControleur
+  class AuthControleur
+}
+package "domaine" <<Folder>> {
+  class DossierMedical
+  class Antecedent
+  class Visite
+  class Medecin
+  class HistoriqueModification
+}
+package "persistance" <<Folder>> {
+  class DatabaseSQLite <<database>>
+  class DossierDAO
+  class AntecedentDAO
+  class VisiteDAO
+}
+
+note top of "persistance"
+  DAO  : Data Access Object.
+  CRUD : Create, Read, Update, Delete.
+end note
+
+DossierControleur ..> DossierMedical            : manage
+DossierControleur ..> DossierDAO                : save/load
+ArchiveControleur ..> HistoriqueModification : archiver
+ArchiveControleur ..> DossierMedical         : versionner
+AuthControleur    ..> DatabaseSQLite         : vérifier code
+DossierDAO        ..> DatabaseSQLite            : CRUD
+AntecedentDAO     ..> DatabaseSQLite
+VisiteDAO         ..> DatabaseSQLite
+
+DossierMedical "1"  o- "0..*" Antecedent
+DossierMedical "1"  o- "0..*" Visite
+DossierMedical "1"  -- "0..*" HistoriqueModification
+Antecedent     "*" --> "1"    Medecin
+Visite         "*" --> "1"    Medecin
+
+@enduml

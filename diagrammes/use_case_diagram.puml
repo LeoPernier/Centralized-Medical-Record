@@ -1,0 +1,53 @@
+@startuml
+!include _common.style
+
+title         Diagramme de cas d'utilisation
+center footer Projet de session Partie 1 - Diagramme de cas d'utilisation
+left to right direction
+
+' Déclaration des acteurs
+actor Patient
+actor Médecin
+actor "Professionnel de santé" as HP
+actor RAMQ
+
+' Médecin est un type de Professionnel de santé
+Médecin -|> HP
+
+' Le système et ses cas d’utilisation
+package "Système de Dossier\nMédical Centralisé" {
+  usecase UC_VIEW      as "Consulter\ndossier médical"
+  usecase UC_MOD       as "Modifier le\ndossier patient"
+  usecase UC_UPDATE    as "Modifier ses\ncoordonnées"
+  usecase UC_CREATE    as "Créer dossier\npatient"
+  usecase UC_SAVE      as "Sauvegarde\nautomatique"     <<Include>>
+  usecase UC_ARCH      as "Archiver\nles modifications" <<Include>>
+  usecase UC_UNDO      as "Annuler les\nmodifications"  <<Extend>>
+  usecase UC_RECON     as "Reconstituer dossier\nà une date donnée"
+}
+
+' Associations entre acteurs et cas d’utilisation
+Patient   --> UC_VIEW
+Patient   --> UC_UPDATE
+
+HP        --> UC_VIEW
+
+Médecin   --> UC_VIEW
+Médecin   --> UC_MOD
+Médecin   --> UC_UNDO
+
+RAMQ      --> UC_RECON
+
+' Relations entre cas d’utilisation
+UC_MOD  .> UC_SAVE : <<Include>>
+UC_MOD  .> UC_ARCH : <<Include>>
+UC_UNDO .> UC_MOD :  <<Extend>>
+
+' Note explicative
+note right of UC_CREATE
+  Création automatique
+  si inscrit à la RAMQ
+end note
+
+@enduml
+

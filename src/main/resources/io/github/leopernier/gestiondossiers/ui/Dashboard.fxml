@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="io.github.leopernier.gestiondossiers.ui.DashboardController">
+    <top>
+        <MenuBar>
+            <menus>
+                <Menu text="Fichier">
+                    <MenuItem text="Quitter" onAction="#onQuit"/>
+                </Menu>
+                <Menu text="Aide">
+                    <MenuItem text="À propos" onAction="#onAbout"/>
+                </Menu>
+            </menus>
+        </MenuBar>
+    </top>
+
+    <center>
+        <SplitPane dividerPositions="0.25">
+            <VBox spacing="10" style="-fx-background-color: #f5f5f5;" minWidth="150" maxWidth="270" prefWidth="270">
+                <VBox spacing="10" alignment="TOP_LEFT" style="-fx-padding: 10;" prefWidth="250">
+                <Label text="Recherche Patient"/>
+                <TextField fx:id="searchField" promptText="Nom, NAM..." maxWidth="Infinity"/>
+                <Button text="Rechercher" onAction="#onSearch" maxWidth="Infinity"/>
+            </VBox>
+                <AnchorPane style="-fx-padding: 10;" VBox.vgrow="ALWAYS">
+                    <TableView fx:id="patientListTable" AnchorPane.topAnchor="0" AnchorPane.bottomAnchor="0" AnchorPane.leftAnchor="0" AnchorPane.rightAnchor="0">
+                        <columnResizePolicy>
+                            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                        </columnResizePolicy>
+                        <columns>
+                            <TableColumn fx:id="listNameCol"      text="Nom"/>
+                            <TableColumn fx:id="listFirstNameCol" text="Prénom"/>
+                            <TableColumn fx:id="listNAMCol"       text="NAM"/>
+                        </columns>
+                    </TableView>
+                </AnchorPane>
+            </VBox>
+
+            <TabPane>
+                <Tab text="Patients" closable="false">
+                    <AnchorPane style="-fx-padding: 10;">
+                        <VBox spacing="8"
+                            AnchorPane.topAnchor="0.0"
+                            AnchorPane.bottomAnchor="0.0"
+                            AnchorPane.leftAnchor="0.0"
+                            AnchorPane.rightAnchor="0.0">
+                            
+                            <HBox spacing="8" alignment="CENTER_LEFT">
+                                <Button text="Ajouter Patient"  onAction="#onAddPatient"/>
+                                <Button text="Supprimer Patient" onAction="#onDeletePatient"/>
+                            </HBox>
+
+                            <TableView fx:id="patientTable"
+                                    VBox.vgrow="ALWAYS">
+                                <columnResizePolicy>
+                                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                                </columnResizePolicy>
+                                <columns>
+                                    <TableColumn fx:id="nameCol"         text="Nom"/>
+                                    <TableColumn fx:id="firstNameCol"    text="Prénom"/>
+                                    <TableColumn fx:id="dateOfBirthCol"  text="Date de naissance"/>
+                                    <TableColumn fx:id="genderCol"       text="Genre"/>
+                                    <TableColumn fx:id="knownParentsCol" text="Parents connu"/>
+                                    <TableColumn fx:id="cityOfBirthCol"  text="Ville de naissance"/>
+                                    <TableColumn fx:id="addressCol"      text="Adresse"/>
+                                    <TableColumn fx:id="telephoneCol"    text="Téléphone"/>
+                                    <TableColumn fx:id="emailCol"        text="Courriel"/>
+                                    <TableColumn fx:id="NAMCol"          text="NAM"/>
+                                </columns>
+                            </TableView>
+                        </VBox>
+                    </AnchorPane>
+                </Tab>
+
+                <Tab text="Dossier" closable="false">
+                    <AnchorPane>
+                        <SplitPane fx:id="historySplit" orientation="HORIZONTAL" AnchorPane.topAnchor="0" AnchorPane.bottomAnchor="0" AnchorPane.leftAnchor="0" AnchorPane.rightAnchor="0" dividerPositions="0.7">
+                        <items>
+                            <VBox spacing="8" style="-fx-padding:10;">
+                                <HBox spacing="8" style="-fx-padding: 0 0 10 0;">
+                                    <Button fx:id="showMedicalHistoryBtn" text="Show Antécédents"    onAction="#onToggleMedicalHistory"/>
+                                    <Button fx:id="showMedicalVisitBtn"   text="Show Visites"        onAction="#onToggleMedicalVisit"/>
+                                    <Button fx:id="showHistoryBtn"        text="Afficher Historique" onAction="#onToggleHistory"/>
+                                    <Button fx:id="toggleEditBtn"         text="Éditer"              onAction="#onToggleEdit">
+                                        <tooltip>
+                                            <Tooltip text="Passer en mode édition"/>
+                                        </tooltip>
+                                    </Button>
+                                    <Button fx:id="cancelBtn" text="Annuler les dernières modifications" onAction="#onCancelLastModification" visible="false" managed="false">
+                                        <tooltip>
+                                            <Tooltip text="Revenir à l’état avant édition"/>
+                                        </tooltip>
+                                    </Button>
+                                </HBox>
+
+                                <VBox spacing="4" style="-fx-padding:10;" VBox.vgrow="ALWAYS">
+                                    <Label text="Informations"/>
+                                    <TableView fx:id="recordTable" VBox.vgrow="ALWAYS">
+                                        <columnResizePolicy>
+                                            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                                        </columnResizePolicy>
+                                        <columns>
+                                            <TableColumn fx:id="fieldCol" text="Champ"  prefWidth="120"/>
+                                            <TableColumn fx:id="valueCol" text="Valeur" prefWidth="180"/>
+                                        </columns>
+                                    </TableView>
+                                    <HBox fx:id="recordButtonsBox" spacing="8" alignment="CENTER_RIGHT">
+                                        <Button text="Modifier" onAction="#onModifyRecord"/>
+                                    </HBox>
+                                </VBox>
+
+                                <VBox fx:id="medicalHistorySection" spacing="4" style="-fx-padding: 10;" visible="false" managed="false">
+                                    <Label text="Antécédents"/>
+                                    <TableView fx:id="medicalHistoryTable">
+                                        <columnResizePolicy>
+                                            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                                        </columnResizePolicy>
+                                        <VBox.vgrow>
+                                            <Priority fx:constant="ALWAYS"/>
+                                        </VBox.vgrow>
+                                        <columns>
+                                            <TableColumn fx:id="medicalHistoryDiagnosticCol" text="Diagnostic"/>
+                                            <TableColumn fx:id="medicalTreatmentCol"         text="Traitement"/>
+                                            <TableColumn fx:id="medicalHistoryDoctorCol"     text="Médecin"/>
+                                            <TableColumn fx:id="medicalHistoryStartCol"      text="Début"/>
+                                            <TableColumn fx:id="medicalHistoryEndCol"        text="Fin"/>
+                                        </columns>
+                                    </TableView>
+
+                                    <HBox fx:id="medicalHistoryButtonsBox" spacing="8" alignment="CENTER_RIGHT">
+                                        <Button text="Ajouter"   onAction="#onAddMedicalHistory"/>
+                                        <Button text="Modifier"  onAction="#onModifyMedicalHistory"/>
+                                        <Button text="Supprimer" onAction="#onDeleteMedicalHistory"/>
+                                    </HBox>
+                                </VBox>
+
+                                <VBox fx:id="medicalVisitSection" spacing="4" style="-fx-padding: 10;" visible="false" managed="false">
+                                    <Label text="Visites"/>
+                                    <TableView fx:id="medicalVisitTable">
+                                        <columnResizePolicy>
+                                            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                                        </columnResizePolicy>
+                                        <VBox.vgrow>
+                                            <Priority fx:constant="ALWAYS"/>
+                                        </VBox.vgrow>
+                                        <columns>
+                                            <TableColumn fx:id="medicalVisitEstablishmentCol" text="Établissement"/>
+                                            <TableColumn fx:id="medicalVisitDoctorCol"        text="Médecin"/>
+                                            <TableColumn fx:id="medicalVisitDate"             text="Date"/>
+                                            <TableColumn fx:id="medicalVisitDiagnosticCol"    text="Diagnostic"/>
+                                            <TableColumn fx:id="medicalVisitTreatmentCol"     text="Traitement"/>
+                                            <TableColumn fx:id="medicalVisitSummaryCol"       text="Résumé"/>
+                                            <TableColumn fx:id="medicalVisitNotesCol"         text="Notes"/>
+                                        </columns>
+                                    </TableView>
+
+                                    <HBox fx:id="medicalVisitButtonsBox" spacing="8" alignment="CENTER_RIGHT">
+                                        <Button text="Ajouter"   onAction="#onAddMedicalVisit"/>
+                                        <Button text="Modifier"  onAction="#onModifyMedicalVisit"/>
+                                        <Button text="Supprimer" onAction="#onDeleteMedicalVisit"/>
+                                    </HBox>
+                                </VBox>
+                            </VBox>
+
+                            <VBox fx:id="historySection" spacing="8" style="-fx-padding:10;" minWidth="200.0" maxWidth="400.0">
+                                <Label text="Historique"/>
+                                <TableView fx:id="historyTable">
+                                    <columnResizePolicy>
+                                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                                    </columnResizePolicy>
+                                    <VBox.vgrow>
+                                    <Priority fx:constant="ALWAYS"/>
+                                    </VBox.vgrow>
+                                    <columns>
+                                    <TableColumn fx:id="historyNameCol"        text="Nom"/>
+                                    <TableColumn fx:id="historyFirstNameCol"   text="Prénom"/>
+                                    <TableColumn fx:id="historyNAMCol"         text="NAM"/>
+                                    <TableColumn fx:id="historyArchiveDateCol" text="Date d’archive"/>
+                                    </columns>
+                                </TableView>
+                                <HBox spacing="8" alignment="CENTER_RIGHT">
+                                    <Button text="Reconstituer" onAction="#onReconstructRecordAtDate"/>
+                                </HBox>
+                            </VBox>
+                        </items>
+                        </SplitPane>
+                    </AnchorPane>
+                    </Tab>
+            </TabPane>
+        </SplitPane>
+    </center>
+
+    <bottom>
+        <HBox spacing="10" style="-fx-padding:10;" alignment="CENTER_LEFT">
+            <children>
+                <Label fx:id="statusLabel" text="" style="-fx-text-fill: green;"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="modeLabel" text="Mode : Lecture" style="-fx-text-fill: green;"/>
+            </children>
+        </HBox>
+    </bottom>
+</BorderPane>

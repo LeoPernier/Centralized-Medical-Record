@@ -1,0 +1,35 @@
+@startuml
+!include _common.style
+
+title         Diagramme de séquence : Modifier ses coordonnées
+center footer Projet de session Partie 1 - Diagramme de séquence : Modifier ses coordonnées
+
+' Déclaration de l'acteur et des participants
+actor Patient
+participant "_: UI"              as UI
+participant "_: Service Dossier" as Service
+participant "_: Base de Données" as DB
+
+' Affichage du dossier existant
+Patient  -> UI : requestRecord(recordId)
+activate UI
+UI       -> Service : getRecord(recordId)
+activate Service
+Service  -> DB      : SELECT * FROM MedicalRecords WHERE id = recordId
+activate DB
+DB      --> Service : recordData
+Service --> UI      : displayRecord(recordData)
+
+' Soumission des coordonnées mises à jour
+UI       -> Service : updateContact(recordId, changes)
+Service  -> DB      : UPDATE MedicalRecords SET residential_address = changes.address,\nphone = changes.phone, email = changes.email WHERE id = recordId
+
+DB      --> Service : recordData
+deactivate DB
+Service --> UI      : displayUpdateConfirmation(recordData)
+deactivate Service
+UI      --> Patient : showUpdateSuccess(recordData)
+deactivate UI
+
+@enduml
+

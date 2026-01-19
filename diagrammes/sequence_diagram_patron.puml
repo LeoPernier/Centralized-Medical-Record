@@ -1,0 +1,68 @@
+@startuml
+!include _common.style
+
+title         Diagramme de séquence : Patron Singleton
+center footer Projet de session Partie 2 - Diagramme de séquence : Patron Singleton
+
+' Déclaration de l'acteur
+actor Médecin
+
+' Déclaration des participants
+participant "UI"
+participant "RecordDAO"          as DAO
+participant "DatabaseConnection" as DC
+participant "Connection (proxy)" as CONN
+database    "SQLite"             as DB
+
+' Exemple: Modification d'un dossier medical.
+Médecin -> UI : Modifie un dossier
+activate UI
+
+UI -> DAO : modifyMedicalRecord(MedicalRecord)
+activate DAO
+
+DAO -> DC : getConnection()
+activate DC
+
+alt Connexion inexistante ou fermée
+    DC -> DC : Créer nouvelle connexion
+else Connexion disponible
+    DC -> DC : Réutiliser la connexion existante
+end
+
+DC --> DAO : Connection (proxy)
+deactivate DC
+
+DAO -> CONN : setAutoCommit(false)
+activate CONN
+
+DAO -> DAO : getDossierById(id, Connection)
+DAO -> DAO : archiverDossier(MedicalRecord, Connection)
+
+group Mise à jour
+    DAO -> DB  : UPDATE dossier_medical SET ... WHERE id = MedicalRecord.id
+    activate DB
+    DB --> DAO : Lignes modifiées > 0
+    deactivate DB
+
+    alt Succès
+        DAO ->  CONN : commit()
+        DAO --> UI   : true
+    else Exception SQL
+        DAO ->  CONN : rollback()
+        DAO --> UI   : false
+        deactivate DAO
+        deactivate CONN
+    end
+end
+
+UI --> Médecin : Affiche confirmation/Erreur
+deactivate UI
+
+note over Médecin, DB
+  Cet exemple montre le fonctionnement pour la modification d'un dossier médical.
+  Merci de prendre en note que la majorité des fonctions de RecordDAO suivent
+  un schéma similaire!
+end note
+
+@enduml

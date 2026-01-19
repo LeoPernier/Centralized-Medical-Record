@@ -1,0 +1,34 @@
+@startuml
+!include _common.style
+
+title         Diagramme de séquence : Créer dossier patient
+center footer Projet de session Partie 1 - Diagramme de séquence : Créer dossier patient
+
+' Déclaration de l'acteur et des participants
+actor RAMQ
+participant "_: Service Création" as ServiceCreation
+participant "_: Service Dossier"  as ServiceDossier
+participant "_: Base de Données"  as DB
+
+' Notification de la RAMQ
+RAMQ -> ServiceCreation : notifyNewRegistration(...)
+activate ServiceCreation
+
+' Création du dossier via le Service Dossier
+ServiceCreation -> ServiceDossier : createRecord(...)
+activate ServiceDossier
+
+' Persistance en base de données
+ServiceDossier -> DB : INSERT INTO MedicalRecords(...)
+note right: "...": Contient les informations de base d'identification\net les coordonnées du patient.
+activate DB
+DB --> ServiceDossier : recordId
+deactivate DB
+
+' Confirmation renvoyée à Service Création
+ServiceDossier --> ServiceCreation : creationConfirmation(recordId)
+deactivate ServiceDossier
+deactivate ServiceCreation
+
+@enduml
+

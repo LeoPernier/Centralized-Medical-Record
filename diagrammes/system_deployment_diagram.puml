@@ -1,0 +1,41 @@
+@startuml
+!include _common.style
+
+title         Diagramme de déploiement du système
+center footer Projet de session Partie 1 - Diagramme de déploiement du système
+
+node "«poste de travail médecin» :\n<u>GenericPC</u>" as Poste {
+  [LogicielGestion.jar] <<artifact>> as LogicielGestion
+}
+
+node "«lecteur carte RAMQ» :\n<u>Hardware</u>" as Lecteur
+
+node "«serveur web»" as WebServer {
+  [ApplicationWeb.war] <<artifact>>
+}
+
+node "«téléphone intelligent» :\n<u>android/iOS</u>" {
+  node "«Application mobile»" as Mobile {
+    [PatientMobile-Android.apk] <<artifact>>
+    [PatientMobile-iOS.ipa]     <<artifact>>
+  }
+}
+
+node "«serveur»" as BackendServer {
+  node "«base de données» :\n<u>SQLite3</u>" as Database
+  node "«Service Dossier»"                   as ServiceDossier
+  node "«Service Archivage»"                 as ServiceArchivage
+  node "«Service Création»"                  as ServiceCreation
+}
+
+Lecteur          - Poste : USB
+
+ServiceDossier   - Database : JDBC
+ServiceArchivage - Database : JDBC
+ServiceCreation  - Database : JDBC
+
+Poste     - Database : JDBC
+WebServer - Database : JDBC
+Mobile    - Database : REST/HTTP
+
+@enduml

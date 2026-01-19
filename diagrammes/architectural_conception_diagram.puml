@@ -1,0 +1,31 @@
+@startuml
+!include _common.style
+
+title         Diagramme de conception architecturale
+center footer Projet de session Partie 1 - Diagramme de conception architecturale
+
+package "Couche Présentation" {
+  [Application Poste de Travail Médecin] <<component>> as AppMed
+  [Site Web Patient]                     <<component>> as AppWeb
+  [Application Mobile Patient]           <<component>> as AppMobile
+}
+
+package "Couche Applicative (Logique Métier)" {
+  [Service Dossier]   <<component>> as ServiceDossier
+  [Service Archivage] <<component>> as ServiceArchivage
+  [Service Création]  <<component>> as ServiceCreation
+}
+
+package "Couche Données" {
+  [Base de Données Centralisée] <<database>> as Database
+}
+
+' Interactions entre couches
+AppMed         --> ServiceDossier   : Requêtes consultation/modification dossier
+AppWeb         --> ServiceDossier   : Requêtes consultation dossier
+AppMobile      --> ServiceDossier   : Requêtes consultation dossier
+ServiceDossier --> ServiceArchivage : Archiver modifications
+ServiceDossier --> ServiceCreation  : Création automatique\nd’un nouveau dossier
+ServiceDossier --> Database         : CRUD dossier, visites, etc.
+
+@enduml

@@ -1,0 +1,66 @@
+@startuml
+!include _common.style
+
+title         Diagramme de classe : Domaine
+center footer Projet de session Partie 1 - Diagramme de classe : Domaine
+
+package "Modèle de domaine" {
+  class Patient {
+    +Long id
+  }
+  class CarteAssuranceMaladie {
+    +Long id
+    +String code
+    +LocalDate dateExpiration
+  }
+  class DossierMedical {
+    +Long id
+    +String nom
+    +String prenom
+    +LocalDate dateNaissance
+    +String genre
+    +Patient[] parentsConnus
+    +String villeNaissance
+    +String adresseResidentielle
+    +String[] telephones
+    +String email
+    +String numeroAssuranceMaladie
+  }
+  class Antecedent {
+    +Long id
+    +String diagnostic
+    +String traitement
+    +Optional<LocalDate> dateDebut
+    +Optional<LocalDate> dateFin
+  }
+  class VisiteMedicale {
+    +Long id
+    +String etablissement
+    +LocalDate dateVisite
+    +Optional<String> diagnostic
+    +Optional<String> traitement
+    +String resume
+    +String notes
+  }
+  class Medecin {
+    +Long id
+    +String nom
+    +String prenom
+    +String specialite
+  }
+
+  Patient        "1"     -- "1" CarteAssuranceMaladie : possède
+  Patient        "1"    o-- "1" DossierMedical        : possède
+  DossierMedical "1"    o-- "0..*" Antecedent         : contient
+  DossierMedical "1"    o-- "0..*" VisiteMedicale     : contient
+  Antecedent     "*"    --> "1" Medecin               : médecin traitant
+  VisiteMedicale "*"    --> "1" Medecin               : médecin vu
+}
+
+note bottom
+Les attributs "String nom", "String prenom" et "String specialite" sont supposés 
+afin de compléter le modèle et ne sont pas explicitement mentionnés dans le
+document "projet.pdf".
+end note
+
+@enduml

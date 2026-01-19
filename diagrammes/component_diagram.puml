@@ -1,0 +1,109 @@
+@startuml
+!include _common.style
+
+title         Diagramme de composants
+center footer Projet de session Partie 1 - Diagramme de composants
+
+' Interfaces offertes
+interface "getRecord(recordId)"              as IGetRecord
+interface "updateContact(recordId, changes)" as IUpdateContact
+interface "getRecordEditForm(recordId)"      as IGetRecordEditForm
+interface "submitEditForm(changes)"          as ISubmitEditForm
+interface "revertLastChange(lastChange)"     as IRevertLastChange
+interface "createRecord(...)"                as ICreateRecord
+interface "notifyNewRegistration(...)"       as INotifyNewRegistration
+interface "reconstruct(recordId, date)"      as IReconstruct
+interface "lireCodeCarte(code)"              as ILireCarte
+interface "CRUD"                             as ICRUD
+
+
+
+' Déclaration des composants
+package "Clients (Frontend)" {
+  component "App Médecin" as AppMed    <<Client>> {
+    portout pGetRecord         as AppMed.pGetRecord
+    portout pGetRecordEditForm as AppMed.pGetRecordEditForm
+    portout pSubmitEditForm    as AppMed.pSubmitEditForm
+    portout pRevertLastChange  as AppMed.pRevertLastChange
+    portout pLireCarte         as AppMed.pLireCarte
+  }
+  component "App Patient Web" as AppWeb    <<Client>> {
+    portout pGetRecord     as AppWeb.pGetRecord
+    portout pUpdateContact as AppWeb.pUpdateContact
+  }
+  component "App Patient Mobile" as AppMobile <<Client>> {
+    portout pGetRecord     as AppMobile.pGetRecord
+    portout pUpdateContact as AppMobile.pUpdateContact
+  }
+  component "Lecteur Carte RAMQ" as CardReader <<Hardware>> {
+    portout pLireCarte as CardReader.pLireCarte
+  }
+}
+
+package "Backend" {
+  component "Service Dossier" as ServiceDossier {
+    portin  pGetRecord          as ServiceDossier.pGetRecord
+    portin  pGetRecordEditForm  as ServiceDossier.pGetRecordEditForm
+    portin  pSubmitEditForm     as ServiceDossier.pSubmitEditForm
+    portin  pRevertLastChange   as ServiceDossier.pRevertLastChange
+    portin  pCreateRecord       as ServiceDossier.pCreateRecord
+    portin  pLireCarte          as ServiceDossier.pLireCarte
+    portin  pUpdateContact      as ServiceDossier.pUpdateContact
+    portin  pReconstruct        as ServiceDossier.pReconstruct
+    portout pCRUDMedicalRecords as ServiceDossier.pCRUDMedicalRecords
+  }
+  component "Service Archivage" as ServiceArchivage {
+    portout pReconstruct  as ServiceArchivage.pReconstruct
+    portout pCRUDAuditLog as ServiceArchivage.pCRUDAuditLog
+  }
+  component "Service Création" as ServiceCreation {
+    portout pNotifyNewRegistration as ServiceCreation.pNotifyNewRegistration
+    portout pCRUDPatient           as ServiceCreation.pCRUDPatient
+  }
+}
+
+database "Base de Données" as Database {
+  portin pCRUD as Database.pCRUD
+}
+
+' Connexions via ports et interfaces
+AppMed.pGetRecord         --> IGetRecord
+AppMed.pGetRecordEditForm --> IGetRecordEditForm
+AppMed.pSubmitEditForm    --> ISubmitEditForm
+AppMed.pRevertLastChange  --> IRevertLastChange
+AppMed.pLireCarte         --> ILireCarte
+
+AppWeb.pGetRecord     --> IGetRecord
+AppWeb.pUpdateContact --> IUpdateContact
+
+AppMobile.pGetRecord     --> IGetRecord
+AppMobile.pUpdateContact --> IUpdateContact
+
+CardReader.pLireCarte --> ILireCarte
+
+' --------------------------------------------------
+
+IGetRecord         --> ServiceDossier.pGetRecord
+IGetRecordEditForm --> ServiceDossier.pGetRecordEditForm
+ISubmitEditForm    --> ServiceDossier.pSubmitEditForm
+IRevertLastChange  --> ServiceDossier.pRevertLastChange
+ICreateRecord      --> ServiceDossier.pCreateRecord
+ILireCarte         --> ServiceDossier.pLireCarte
+IUpdateContact     --> ServiceDossier.pUpdateContact
+
+' --------------------------------------------------
+
+ServiceCreation.pNotifyNewRegistration --> INotifyNewRegistration
+INotifyNewRegistration                 --> ICreateRecord
+
+ServiceArchivage.pReconstruct --> IReconstruct
+IReconstruct --> ServiceDossier.pReconstruct
+
+' Connexions CRUD
+ServiceDossier.pCRUDMedicalRecords --> ICRUD
+ServiceArchivage.pCRUDAuditLog     --> ICRUD
+ServiceCreation.pCRUDPatient       --> ICRUD
+
+ICRUD --> Database.pCRUD
+
+@enduml

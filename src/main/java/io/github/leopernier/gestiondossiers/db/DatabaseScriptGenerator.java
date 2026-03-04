@@ -5,42 +5,87 @@ import java.io.IOException;
 import java.util.Random;
 
 /**
- * Générateur de script SQL pour une base de données médicale fictive.
+ * Generates SQL scripts to initialize the application's SQLite database.
  *
- * Ce programme crée un fichier SQL contenant :
- * - La suppression des tables existantes (DROP TABLE)
- * - La création des tables (CREATE TABLE)
- * - L'insertion de données fictives dans les tables et leurs archives
+ * Modes:
+ *  - --schema            : generate schema only (empty DB, tables created)
+ *  - --seed <N>          : generate schema + N fake dossiers (and related data)
  *
- * Le nombre de dossiers à générer peut être spécifié en argument lors du lancement.
- * Si aucun argument n'est fourni ou s'il est invalide, 20 dossiers sont générés par défaut.
+ * Optional:
+ *  - --reset             : prepend DROP TABLE statements (wipe & rebuild)
+ *
+ * Output:
+ *  - src/main/resources/schema.sql
+ *  - src/main/resources/seed.sql
  */
-public class RecordGenerator {
+public class DatabaseScriptGenerator {
+
+    private static final String SCHEMA_PATH = "src/main/resources/schema.sql";
+    private static final String SEED_PATH   = "src/main/resources/seed.sql";
+
     public static void main(String[] args) throws IOException {
-        int nbreDossiers = 20;
+        Cli cli = Cli.parse(args);
 
-        if (args.length > 0)
-            try {
-                nbreDossiers = Integer.parseInt(args[0]);
-                if (nbreDossiers <= 0) {
-                    System.out.println("Le nombre de dossiers doit être positif. Utilisation de la valeur par défaut : 20.");
-                    nbreDossiers = 20;
-                }
-            } catch (NumberFormatException e) {
-                System.out.println("Argument invalide. Utilisation de la valeur par défaut : 20.");
+        if (cli == null) {
+            printUsage();
+            System.exit(2);
+            return;
+        }
+
+        if (cli.mode == Mode.SCHEMA_ONLY) {
+            try (FileWriter writer = new FileWriter(SCHEMA_PATH)) {
+                if (cli.reset) writeDrops(writer);
+                writeSchema(writer, cli.reset);
             }
+            System.out.println("Schema script generated: " + SCHEMA_PATH);
+            System.out.println("Next command: sqlite3 gestiondossiers.db < " + SCHEMA_PATH);
+            return;
+        }
 
-        Random     rand   = new Random();
-        FileWriter writer = new FileWriter("src/main/resources/creer_bd_genere.sql");
+        try (FileWriter writer = new FileWriter(SEED_PATH)) {
+            if (cli.reset) writeDrops(writer);
+            writeSchema(writer, cli.reset);
+            writeSeedData(writer, cli.seedCount);
+        }
 
+        try (FileWriter writer = new FileWriter(SCHEMA_PATH)) {
+            if (cli.reset) writeDrops(writer);
+            writeSchema(writer, cli.reset);
+        }
+
+        System.out.println("Seed script generated: " + SEED_PATH + " (" + cli.seedCount + " dossiers)");
+        System.out.println("Schema script generated: " + SCHEMA_PATH);
+        System.out.println("Next command: sqlite3 gestiondossiers.db < " + SEED_PATH);
+    }
+
+    private static void printUsage() {
+        System.out.println("""
+            Usage:
+              --schema [--reset]
+                Generate schema only (empty database, tables created)
+
+              --seed <N> [--reset]
+                Generate schema + N fake dossiers
+
+            Output scripts:
+              src/main/resources/schema.sql
+              src/main/resources/seed.sql
+            """);
+    }
+
+    private static void writeDrops(FileWriter writer) throws IOException {
         writer.write("DROP TABLE IF EXISTS visite;\n");
         writer.write("DROP TABLE IF EXISTS antecedent;\n");
         writer.write("DROP TABLE IF EXISTS dossier_medical;\n\n");
         writer.write("DROP TABLE IF EXISTS archive_dossier;\n");
         writer.write("DROP TABLE IF EXISTS archive_antecedent;\n");
         writer.write("DROP TABLE IF EXISTS archive_visite;\n\n");
+    }
 
-        writer.write("CREATE TABLE dossier_medical (\n" +
+    private static void writeSchema(FileWriter writer, boolean reset) throws IOException {
+        String ifNotExists = reset ? "" : "IF NOT EXISTS ";
+
+        writer.write("CREATE TABLE " + ifNotExists + "dossier_medical (\n" +
             "    id INTEGER PRIMARY KEY AUTOINCREMENT,\n" +
             "    nom TEXT NOT NULL,\n" +
             "    prenom TEXT NOT NULL,\n" +
@@ -54,7 +99,7 @@ public class RecordGenerator {
             "    numero_assurance_maladie TEXT NOT NULL UNIQUE\n" +
             ");\n\n");
 
-        writer.write("CREATE TABLE archive_dossier (\n" +
+        writer.write("CREATE TABLE " + ifNotExists + "archive_dossier (\n" +
             "    id INTEGER PRIMARY KEY AUTOINCREMENT,\n" +
             "    nom TEXT NOT NULL,\n" +
             "    prenom TEXT NOT NULL,\n" +
@@ -69,7 +114,7 @@ public class RecordGenerator {
             "    date_archive TEXT NOT NULL\n" +
             ");\n\n");
 
-        writer.write("CREATE TABLE antecedent (\n" +
+        writer.write("CREATE TABLE " + ifNotExists + "antecedent (\n" +
             "    id INTEGER PRIMARY KEY AUTOINCREMENT,\n" +
             "    dossier_id INTEGER NOT NULL,\n" +
             "    diagnostic TEXT,\n" +
@@ -80,7 +125,7 @@ public class RecordGenerator {
             "    FOREIGN KEY(dossier_id) REFERENCES dossier_medical(id)\n" +
             ");\n\n");
 
-        writer.write("CREATE TABLE archive_antecedent (\n" +
+        writer.write("CREATE TABLE " + ifNotExists + "archive_antecedent (\n" +
             "    id INTEGER PRIMARY KEY AUTOINCREMENT,\n" +
             "    dossier_id INTEGER NOT NULL,\n" +
             "    diagnostic TEXT,\n" +
@@ -92,7 +137,7 @@ public class RecordGenerator {
             "    FOREIGN KEY(dossier_id) REFERENCES dossier_medical(id)\n" +
             ");\n\n");
 
-        writer.write("CREATE TABLE visite (\n" +
+        writer.write("CREATE TABLE " + ifNotExists + "visite (\n" +
             "    id INTEGER PRIMARY KEY AUTOINCREMENT,\n" +
             "    dossier_id INTEGER NOT NULL,\n" +
             "    etablissement TEXT,\n" +
@@ -105,7 +150,7 @@ public class RecordGenerator {
             "    FOREIGN KEY(dossier_id) REFERENCES dossier_medical(id)\n" +
             ");\n\n");
 
-        writer.write("CREATE TABLE archive_visite (\n" +
+        writer.write("CREATE TABLE " + ifNotExists + "archive_visite (\n" +
             "    id INTEGER PRIMARY KEY AUTOINCREMENT,\n" +
             "    dossier_id INTEGER NOT NULL,\n" +
             "    etablissement TEXT,\n" +
@@ -118,6 +163,10 @@ public class RecordGenerator {
             "    date_archive TEXT NOT NULL,\n" +
             "    FOREIGN KEY(dossier_id) REFERENCES dossier_medical(id)\n" +
             ");\n\n");
+    }
+
+    private static void writeSeedData(FileWriter writer, int nbreDossiers) throws IOException {
+        Random rand = new Random();
 
         for (int i = 0; i < nbreDossiers; i++) {
             String nom            = "Client" + i;
@@ -136,8 +185,8 @@ public class RecordGenerator {
 
             writer.write(String.format(
                 "INSERT INTO dossier_medical " +
-                "(id, nom, prenom, date_naissance, genre, parents_connu, ville_naissance, adresse, telephone, courriel, numero_assurance_maladie) " +
-                "VALUES (%d, '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s');\n",
+                    "(id, nom, prenom, date_naissance, genre, parents_connu, ville_naissance, adresse, telephone, courriel, numero_assurance_maladie) " +
+                    "VALUES (%d, '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s');\n",
                 i + 1,
                 nom,
                 prenom,
@@ -153,8 +202,8 @@ public class RecordGenerator {
 
             writer.write(String.format(
                 "INSERT INTO archive_dossier " +
-                "(nom, prenom, date_naissance, genre, parents_connu, ville_naissance, adresse, telephone, courriel, numero_assurance_maladie, date_archive) " +
-                "VALUES ('%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', DATE('now'));\n",
+                    "(nom, prenom, date_naissance, genre, parents_connu, ville_naissance, adresse, telephone, courriel, numero_assurance_maladie, date_archive) " +
+                    "VALUES ('%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', DATE('now'));\n",
                 nom,
                 prenom,
                 dateNaiss,
@@ -177,22 +226,22 @@ public class RecordGenerator {
                     rand.nextInt(28) + 1);
                 String fin = rand.nextBoolean()
                     ? String.format("20%02d-%02d-%02d",
-                        rand.nextInt(10) + 12,
-                        rand.nextInt(12) + 1,
-                        rand.nextInt(28) + 1)
+                    rand.nextInt(10) + 12,
+                    rand.nextInt(12) + 1,
+                    rand.nextInt(28) + 1)
                     : "";
                 String med = "Med" + rand.nextInt(10);
 
                 writer.write(String.format(
                     "INSERT INTO antecedent " +
-                    "(dossier_id, diagnostic, traitement, medecin, date_debut, date_fin) " +
-                    "VALUES (%d, '%s', '%s', '%s', '%s', '%s');\n",
+                        "(dossier_id, diagnostic, traitement, medecin, date_debut, date_fin) " +
+                        "VALUES (%d, '%s', '%s', '%s', '%s', '%s');\n",
                     i + 1, diag, trait, med, debut, fin
                 ));
                 writer.write(String.format(
                     "INSERT INTO archive_antecedent " +
-                    "(dossier_id, diagnostic, traitement, medecin, date_debut, date_fin, date_archive) " +
-                    "VALUES (%d, '%s', '%s', '%s', '%s', '%s', DATE('now'));\n",
+                        "(dossier_id, diagnostic, traitement, medecin, date_debut, date_fin, date_archive) " +
+                        "VALUES (%d, '%s', '%s', '%s', '%s', '%s', DATE('now'));\n",
                     i + 1, diag, trait, med, debut, fin
                 ));
             }
@@ -212,18 +261,58 @@ public class RecordGenerator {
 
                 writer.write(String.format(
                     "INSERT INTO visite " +
-                    "(dossier_id, etablissement, medecin, date_visite, diagnostic, traitement, resume, notes) " +
-                    "VALUES (%d, '%s', '%s', '%s', '%s', '%s', '%s', '%s');\n",
+                        "(dossier_id, etablissement, medecin, date_visite, diagnostic, traitement, resume, notes) " +
+                        "VALUES (%d, '%s', '%s', '%s', '%s', '%s', '%s', '%s');\n",
                     i + 1, hopital, med, dateVisite, diag, trait, resume, notes
                 ));
                 writer.write(String.format(
                     "INSERT INTO archive_visite " +
-                    "(dossier_id, etablissement, medecin, date_visite, diagnostic, traitement, resume, notes, date_archive) " +
-                    "VALUES (%d, '%s', '%s', '%s', '%s', '%s', '%s', '%s', DATE('now'));\n",
+                        "(dossier_id, etablissement, medecin, date_visite, diagnostic, traitement, resume, notes, date_archive) " +
+                        "VALUES (%d, '%s', '%s', '%s', '%s', '%s', '%s', '%s', DATE('now'));\n",
                     i + 1, hopital, med, dateVisite, diag, trait, resume, notes
                 ));
             }
         }
-        writer.close();
+    }
+
+    private enum Mode { SCHEMA_ONLY, SEED }
+
+    private static final class Cli {
+        private final Mode mode;
+        private final int seedCount;
+        private final boolean reset;
+
+        private Cli(Mode mode, int seedCount, boolean reset) {
+            this.mode = mode;
+            this.seedCount = seedCount;
+            this.reset = reset;
+        }
+
+        static Cli parse(String[] args) {
+            if (args == null || args.length == 0) return null;
+
+            boolean reset = false;
+            for (String a : args) {
+                if ("--reset".equalsIgnoreCase(a)) reset = true;
+            }
+
+            if ("--schema".equalsIgnoreCase(args[0])) {
+                return new Cli(Mode.SCHEMA_ONLY, 0, reset);
+            }
+
+            if ("--seed".equalsIgnoreCase(args[0])) {
+                if (args.length < 2) return null;
+                int n;
+                try {
+                    n = Integer.parseInt(args[1]);
+                } catch (NumberFormatException e) {
+                    return null;
+                }
+                if (n <= 0) return null;
+                return new Cli(Mode.SEED, n, reset);
+            }
+
+            return null;
+        }
     }
 }

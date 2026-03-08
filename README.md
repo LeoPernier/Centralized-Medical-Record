@@ -8,13 +8,9 @@
 </p>
 
 <h1 align="center">Centralized Medical Record</h1>
+<p align="center">JavaFX desktop application for managing patient medical records with SQLite persistence and version history.</p>
 
-
-<p align="center">
-  JavaFX desktop application for managing patient medical records with SQLite persistence and version history.
-</p>
-
-------------------------------------------------------------------------
+--------------------------------------------------
 
 ## Overview
 
@@ -22,57 +18,56 @@ Centralized Medical Record is a desktop application designed to manage patient d
 
 The goal of the project is to demonstrate clean separation of concerns, database persistence, and maintainable desktop application design. It showcases layered architecture, transaction-safe data access, and controlled updates to sensitive records.
 
-------------------------------------------------------------------------
+--------------------------------------------------
 
 ## Demo
 
 ![Application Demo](assets/demo.gif)
 
-------------------------------------------------------------------------
+--------------------------------------------------
 
 ## Features
 
--   Patient record management through a desktop GUI.
--   Persistent storage using **SQLite**.
--   Version history and record rollback support.
--   Transaction-safe **CRUD operations**.
--   Structured DAO layer for database access.
--   Input validation and controlled field updates.
+- Patient record management through a desktop GUI.
+- Persistent storage using **SQLite**.
+- Version history and record rollback support.
+- Transaction-safe **CRUD operations**.
+- Structured DAO layer for database access.
+- Input validation and controlled field updates.
 
-------------------------------------------------------------------------
+--------------------------------------------------
 
 ## Tech Stack
 
--   **Language:** Java 21
--   **UI Framework:** JavaFX
--   **Database:** SQLite (JDBC)
--   **Build Tool:** Maven
--   **Testing:** JUnit 5
--   **Coverage:** JaCoCo
+- **Language:** Java 21
+- **UI Framework:** JavaFX
+- **Database:** SQLite (JDBC)
+- **Build Tool:** Maven
+- **Testing:** JUnit 5
+- **Coverage:** JaCoCo
 
-------------------------------------------------------------------------
+--------------------------------------------------
 
 ## Getting Started
 
 ### Prerequisites
 
--   Java 21 or higher
--   Maven 3.8+
-
+- Java 21 or higher
+- Maven 3.8+
 
 ### Run Locally
 
 #### 1. Clone the repository
 
 ``` bash
-git clone https://github.com/LeoPernier/Centralized-Medical-Record.git
-cd Centralized-Medical-Record
+  git clone https://github.com/LeoPernier/Centralized-Medical-Record.git
+  cd Centralized-Medical-Record
 ```
 
 #### 2. Compile the application
 
 ``` bash
-mvn clean compile
+  mvn clean compile
 ```
 
 #### 3. Create the database
@@ -144,7 +139,7 @@ This project includes automated unit tests written with **JUnit 5**.
 
 The JaCoCo coverage report will be generated at `target/site/jacoco/index.html`. Open the HTML file in a browser to explore detailed coverage statistics.
 
-------------------------------------------------------------------------
+--------------------------------------------------
 
 ## Project Structure
 
@@ -173,7 +168,7 @@ The JaCoCo coverage report will be generated at `target/site/jacoco/index.html`.
   LICENSE
 ```
 
-------------------------------------------------------------------------
+--------------------------------------------------
 
 ## Design Notes
 
@@ -187,7 +182,7 @@ The application follows a layered architecture to maintain separation of concern
   - **Data integrity:** Updates are limited to whitelisted fields to avoid unsafe modifications.
   - **Maintainability:** Logic is separated into clear modules for easier extension and testing.
 
-------------------------------------------------------------------------
+--------------------------------------------------
 
 ## License
 
